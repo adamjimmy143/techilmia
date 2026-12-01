@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Techilmia Admin</title><style>
+:root{color-scheme:dark;--bg:#090b10;--panel:#151923;--line:#ffffff1c;--text:#f4f6fb;--muted:#a7afbd;--accent:#ff1744}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0,#ff17441a,transparent 30%),var(--bg);color:var(--text);font:15px system-ui}button,input,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:12px 17px;background:var(--accent);color:white;font-weight:700}input,textarea{width:100%;background:#0d1119;color:white;border:1px solid var(--line);border-radius:9px;padding:12px;margin:6px 0 14px}textarea{min-height:190px;font-family:ui-monospace,monospace}.wrap{max-width:1100px;margin:36px auto;padding:0 18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin:16px 0}.muted{color:var(--muted)}.hidden{display:none}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.item{padding:13px;border:1px solid var(--line);border-radius:10px;margin:8px 0;overflow-wrap:anywhere}.danger{background:#5a1726}.small{font-size:13px}.status{margin:12px 0;color:#ffc5cf;white-space:pre-wrap}
+</style></head><body><main class="wrap">
+<div class="top"><div><h1>Techilmia Admin</h1><div class="muted">Secure website management</div></div><button id="logout" class="hidden">Sign out</button></div>
+<section id="login" class="panel" style="max-width:480px"><h2>Administrator login</h2>
+<label>Email</label><input id="email" type="email" autocomplete="username">
+<label>Password</label><input id="password" type="password" autocomplete="current-password">
+<button id="loginBtn">Sign in</button><p><a href="#" id="reset">Forgot password?</a></p><div id="loginStatus" class="status"></div></section>
+<section id="app" class="hidden">
+<div class="grid">
+<div class="panel"><h3>Website content</h3><p class="muted small">Edit visible text by CSS selector. Keep selectors precise. Values are stored in Firestore and applied on the public site.</p>
+<label>CSS selector</label><input id="selector" placeholder="e.g. #home h1">
+<label>Replacement text</label><textarea id="replacement" placeholder="Enter the new text"></textarea>
+<button id="saveText">Save text change</button><div id="contentStatus" class="status"></div></div>
+<div class="panel"><h3>Media upload</h3><p class="muted small">Uploads require Cloudinary environment variables on Vercel. Never place the API secret in this page.</p>
+<input id="mediaFile" type="file" accept="image/*"><button id="uploadMedia">Upload image</button> <button id="refreshMedia" type="button">Refresh media</button><div id="mediaStatus" class="status"></div><div id="mediaList"></div></div>
+<div class="panel"><h3>Analytics (last 30 days)</h3><button id="loadAnalytics">Load visitor report</button><div id="analyticsStatus" class="status"></div><div id="analyticsReport" class="small"></div><p class="muted small">Requires GA4_PROPERTY_ID and Analytics Viewer access for the Firebase service account.</p><a href="https://analytics.google.com/" target="_blank" rel="noopener">Open Google Analytics</a></div>
+<div class="panel"><h3>Leads / demo requests</h3><button id="loadLeads">Refresh leads</button><div id="leads" class="small"></div></div>
+</div>
+<div class="panel"><h3>Website SEO &amp; contact settings</h3><p class="muted small">These settings update the page title, meta description, contact email, WhatsApp link and demo video URL without changing the design.</p>
+<label>SEO page title</label><input id="seoTitle" placeholder="Techilmia | School Management System">
+<label>SEO description</label><textarea id="seoDescription" style="min-height:85px"></textarea>
+<label>Contact email</label><input id="contactEmail" type="email">
+<label>WhatsApp number (international format, digits only)</label><input id="whatsapp" placeholder="923001234567">
+<label>YouTube demo / playlist URL</label><input id="youtubeUrl" type="url">
+<button id="saveSettings">Save website settings</button><div id="settingsStatus" class="status"></div></div>
+<div class="panel"><h3>Saved text overrides</h3><p class="muted small">To change an item, save the same CSS selector again. To remove a selector, use the remove button.</p><div id="overrides"></div></div>
+<div class="panel"><h3>Security notes</h3><p class="muted small">Admin access is checked against the Firestore admins/{uid} document (role=admin, active=true). Admin API calls verify Firebase ID tokens server-side.</p></div>
+</section></main>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import { getAuth, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+const firebaseConfig = {
+  apiKey: "AIzaSyAg3uo5mO3-UB2GO4ANMMZmNL9Hm4XelyM",
+  authDomain: "techilmia-website.firebaseapp.com",
+  projectId: "techilmia-website",
+  storageBucket: "techilmia-website.firebasestorage.app",
+  messagingSenderId: "185710032410",
+  appId: "1:185710032410:web:2dece4f5cf603a1a2603a3",
+  measurementId: "G-1JTWR8CXEE"
+};
+// Firebase Web App API key is public; keep service-account and Cloudinary secrets server-side.
+const app = initializeApp(firebaseConfig), auth = getAuth(app);
+const $ = id => document.getElementById(id);
+let currentUser = null;
+async function api(path, options={}) {
+  const token = await currentUser.getIdToken();
+  const response = await fetch(path, {...options, headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,...(options.headers||{})}});
+  const data = await response.json().catch(()=>({}));
+  if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
+  return data;
+}
+function status(id, message){ $(id).textContent=message; }
+$('loginBtn').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);status('loginStatus','Signed in.');}catch(e){status('loginStatus',e.message)}};
+$('reset').onclick=async e=>{e.preventDefault();try{await sendPasswordResetEmail(auth,$('email').value.trim());status('loginStatus','Password reset email sent.')}catch(err){status('loginStatus',err.message)}};
+$('logout').onclick=()=>signOut(auth);
+onAuthStateChanged(auth, async user=>{
+ currentUser=user; $('login').classList.toggle('hidden',!!user); $('app').classList.toggle('hidden',!user); $('logout').classList.toggle('hidden',!user);
+ if(user){try{await api('/api/content',{method:'GET'}); await loadOverrides(); await loadSettings();}catch(e){status('contentStatus',e.message);}}
+});
+async function loadOverrides(){const d=await api('/api/content');const obj=d.text||{};$('overrides').innerHTML='';
+ for(const [selector,value] of Object.entries(obj)){const el=document.createElement('div');el.className='item';const label=document.createElement('div');label.textContent=selector+' → '+value;const b=document.createElement('button');b.className='danger';b.textContent='Remove';b.onclick=async()=>{try{await api('/api/content',{method:'DELETE',body:JSON.stringify({selector})});await loadOverrides()}catch(e){status('contentStatus',e.message)}};el.append(label,b);$('overrides').append(el);}
+}
+$('saveText').onclick=async()=>{try{await api('/api/content',{method:'POST',body:JSON.stringify({selector:$('selector').value.trim(),value:$('replacement').value})});status('contentStatus','Saved. Refresh the public website to see the change.');await loadOverrides()}catch(e){status('contentStatus',e.message)}};
+$('uploadMedia').onclick=async()=>{const file=$('mediaFile').files[0];if(!file)return status('mediaStatus','Choose an image first.');try{const sign=await api('/api/media-sign',{method:'POST',body:JSON.stringify({folder:'techilmia-website'})});const fd=new FormData();fd.append('file',file);fd.append('api_key',sign.apiKey);fd.append('timestamp',sign.timestamp);fd.append('signature',sign.signature);fd.append('folder',sign.folder);const up=await fetch(`https://api.cloudinary.com/v1_1/${sign.cloudName}/image/upload`,{method:'POST',body:fd});const result=await up.json();if(!up.ok)throw new Error(result.error?.message||'Upload failed');status('mediaStatus','Uploaded: '+result.secure_url);const a=document.createElement('a');a.href=result.secure_url;a.target='_blank';a.rel='noopener';a.textContent=result.public_id;$('mediaList').prepend(a,document.createElement('br'));}catch(e){status('mediaStatus',e.message)}};
+$('loadLeads').onclick=async()=>{try{const d=await api('/api/leads');$('leads').innerHTML='';for(const lead of d.leads||[]){const el=document.createElement('div');el.className='item';el.textContent=[lead.name,lead.organisation,lead.email,lead.interest,lead.message].filter(Boolean).join(' | ');$('leads').append(el)}}catch(e){$('leads').textContent=e.message}};
+async function loadSettings(){const d=await api('/api/settings');const x=d.settings||{};$('seoTitle').value=x.seoTitle||'';$('seoDescription').value=x.seoDescription||'';$('contactEmail').value=x.contactEmail||'';$('whatsapp').value=x.whatsapp||'';$('youtubeUrl').value=x.youtubeUrl||'';}
+$('saveSettings').onclick=async()=>{try{const settings={seoTitle:$('seoTitle').value.trim(),seoDescription:$('seoDescription').value.trim(),contactEmail:$('contactEmail').value.trim(),whatsapp:$('whatsapp').value.trim(),youtubeUrl:$('youtubeUrl').value.trim()};await api('/api/settings',{method:'POST',body:JSON.stringify(settings)});status('settingsStatus','Settings saved.');}catch(e){status('settingsStatus',e.message)}};
+$('loadAnalytics').onclick=async()=>{try{const d=await api('/api/analytics');$('analyticsReport').textContent=`Users: ${d.totalUsers??'—'} | New users: ${d.newUsers??'—'} | Sessions: ${d.sessions??'—'} | Page views: ${d.pageViews??'—'}`;}catch(e){status('analyticsStatus',e.message)}};
+async function refreshMedia(){try{const d=await api('/api/media');$('mediaList').innerHTML='';for(const item of d.resources||[]){const el=document.createElement('div');el.className='item';const a=document.createElement('a');a.href=item.secure_url;a.target='_blank';a.rel='noopener';a.textContent=item.public_id+' ('+item.format+')';const b=document.createElement('button');b.className='danger';b.textContent='Delete';b.onclick=async()=>{if(!confirm('Delete this image from Cloudinary?'))return;try{await api('/api/media',{method:'DELETE',body:JSON.stringify({public_id:item.public_id})});await refreshMedia()}catch(e){status('mediaStatus',e.message)}};el.append(a,document.createTextNode(' '),b);$('mediaList').append(el)}}catch(e){status('mediaStatus',e.message)}}
+$('refreshMedia').onclick=refreshMedia;
+
+</script></body></html>
