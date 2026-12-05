@@ -3,22 +3,23 @@ const admin = require('firebase-admin');
 
 function getAdmin() {
   if (!admin.apps.length) {
-    const privateKey = (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n');
+    const projectId = (process.env.FIREBASE_PROJECT_ID || '').trim();
+    const clientEmail = (process.env.FIREBASE_CLIENT_EMAIL || '').trim();
+    const privateKey = (process.env.FIREBASE_PRIVATE_KEY || '')
+      .replace(/\\n/g, '\n')
+      .trim();
 
-    if (
-      !process.env.FIREBASE_PROJECT_ID ||
-      !process.env.FIREBASE_CLIENT_EMAIL ||
-      !privateKey
-    ) {
+    if (!projectId || !clientEmail || !privateKey) {
       throw new Error('Firebase Admin environment variables are not configured.');
     }
 
     admin.initializeApp({
       credential: admin.credential.cert({
-        projectId: process.env.FIREBASE_PROJECT_ID,
-        clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+        projectId,
+        clientEmail,
         privateKey
-      })
+      }),
+      projectId
     });
   }
 
@@ -27,45 +28,69 @@ function getAdmin() {
 
 async function requireAdmin(req) {
   const a = getAdmin();
+
   const header = req.headers.authorization || '';
 
   if (!header.startsWith('Bearer ')) {
-    throw Object.assign(new Error('Sign in required.'), { status: 401 });
+    throw Object.assign(new Error('Sign in required.'), {
+      status: 401
+    });
   }
 
   const decoded = await a.auth().verifyIdToken(header.slice(7));
+
+  const projectId = a.app().options.projectId;
+  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL || '';
+
+  console.log('FIREBASE CONNECTION CHECK:', {
+    configuredProjectId: projectId,
+    tokenAudience: decoded.aud,
+    tokenIssuer: decoded.iss,
+    serviceAccountEmail: clientEmail,
+    adminUid: decoded.uid,
+    database: '(default)'
+  });
 
   const ref = await a.firestore()
     .collection('admins')
     .doc(decoded.uid)
     .get();
 
-  // Temporary diagnostic log
-  console.log('ADMIN CHECK:', {
-    uid: decoded.uid,
+  const data = ref.exists ? ref.data() : null;
+
+  console.log('ADMIN DOCUMENT CHECK:', {
+    documentPath: `admins/${decoded.uid}`,
     documentExists: ref.exists,
-    role: ref.exists ? ref.data().role : null,
-    active: ref.exists ? ref.data().active : null
+    role: data ? data.role : null,
+    active: data ? data.active : null
   });
 
   if (
     !ref.exists ||
-    ref.data().role !== 'admin' ||
-    ref.data().active !== true
+    data.role !== 'admin' ||
+    data.active !== true
   ) {
     throw Object.assign(new Error('Administrator access denied.'), {
       status: 403
     });
   }
 
-  return { admin: a, user: decoded };
+  return {
+    admin: a,
+    user: decoded
+  };
 }
 
 function sendError(res, error) {
   console.error(error);
+
   res.status(error.status || 500).json({
     error: error.message || 'Server error'
   });
 }
 
-module.exports = { getAdmin, requireAdmin, sendError };
+module.exports = {
+  getAdmin,
+  requireAdmin,
+  sendError
+};
