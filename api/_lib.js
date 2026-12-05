@@ -28,7 +28,6 @@ function getAdmin() {
 
 async function requireAdmin(req) {
   const a = getAdmin();
-
   const header = req.headers.authorization || '';
 
   if (!header.startsWith('Bearer ')) {
@@ -39,27 +38,17 @@ async function requireAdmin(req) {
 
   const decoded = await a.auth().verifyIdToken(header.slice(7));
 
-  const projectId = a.app().options.projectId;
-  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL || '';
-
-  console.log('FIREBASE CONNECTION CHECK:', {
-    configuredProjectId: projectId,
-    tokenAudience: decoded.aud,
-    tokenIssuer: decoded.iss,
-    serviceAccountEmail: clientEmail,
-    adminUid: decoded.uid,
-    database: '(default)'
-  });
-
+  // Correct collection name: admin (singular)
   const ref = await a.firestore()
-    .collection('admins')
+    .collection('admin')
     .doc(decoded.uid)
     .get();
 
   const data = ref.exists ? ref.data() : null;
 
-  console.log('ADMIN DOCUMENT CHECK:', {
-    documentPath: `admins/${decoded.uid}`,
+  console.log('ADMIN CHECK:', {
+    uid: decoded.uid,
+    documentPath: `admin/${decoded.uid}`,
     documentExists: ref.exists,
     role: data ? data.role : null,
     active: data ? data.active : null
