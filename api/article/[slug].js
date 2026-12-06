@@ -1,0 +1,16 @@
+const {getAdmin,sendError}=require('../_lib');
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+module.exports=async(req,res)=>{
+ try{
+  const slug=String(req.query.slug||'').toLowerCase();
+  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))return res.status(404).send('Not found');
+  const snap=await getAdmin().firestore().collection('websitePosts').doc(slug).get();
+  if(!snap.exists||snap.data().status!=='published')return res.status(404).send('Article not found');
+  const p=snap.data(), title=esc(p.seoTitle||p.title), desc=esc(p.seoDescription||p.excerpt||''), host=String(req.headers['x-forwarded-host']||req.headers.host||'techilmia.vercel.app').split(',')[0].trim(), origin='https://'+host, url=origin+'/blog/'+encodeURIComponent(slug);
+  const image=esc(p.featuredImage||origin+'/');
+  const html=String(p.html||'').replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,'').replace(/javascript\s*:/gi,'');
+  res.setHeader('Content-Type','text/html; charset=utf-8');
+  res.setHeader('Cache-Control','public, s-maxage=300, stale-while-revalidate=3600');
+  return res.status(200).send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><meta name="description" content="${desc}"><meta name="robots" content="index,follow"><meta name="keywords" content="${esc(p.keywords||"")}"><link rel="canonical" href="${url}"><meta property="og:type" content="article"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="${image}"><meta property="og:url" content="${url}"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'Article','headline':p.title,'description':p.seoDescription||p.excerpt,'keywords':p.keywords||undefined,'image':p.featuredImage||undefined,'datePublished':p.publishedAt,'dateModified':p.updatedAt,'author':{'@type':'Organization','name':'Techilmia'},'publisher':{'@type':'Organization','name':'Techilmia'},'mainEntityOfPage':url})}</script><style>body{margin:0;background:#08090c;color:#f5f6f8;font:17px/1.8 system-ui}header,main,footer{max-width:900px;margin:auto;padding:24px}a{color:#ff647e}header{padding-top:40px}h1{font:800 clamp(36px,6vw,60px)/1.12 system-ui;letter-spacing:-.04em}main{padding-top:10px;padding-bottom:80px;color:#d7dbe2}main img{max-width:100%;height:auto;border-radius:16px}main h2,main h3{color:#fff;line-height:1.25;margin-top:2em}main blockquote{border-left:3px solid #ff1744;padding-left:20px;color:#c5cbd5}main a{color:#ff647e}footer{border-top:1px solid #ffffff22;color:#a8abb5}</style></head><body><header><a href="/">← Techilmia Home</a><p>${esc(p.category||'Insights')}</p><h1>${esc(p.title)}</h1><p>${desc}</p>${p.featuredImage?`<img src="${image}" alt="${esc(p.imageAlt||p.title)}" style="max-width:100%;border-radius:18px">`:''}</header><main>${html}</main><footer>© ${new Date().getFullYear()} Techilmia · <a href="/">Visit Techilmia</a></footer></body></html>`);
+ }catch(e){sendError(res,e)}
+};
