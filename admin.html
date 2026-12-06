@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Techilmia Admin</title><style>
 :root{color-scheme:dark;--bg:#090b10;--panel:#151923;--line:#ffffff1c;--text:#f4f6fb;--muted:#a7afbd;--accent:#ff1744}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0,#ff17441a,transparent 30%),var(--bg);color:var(--text);font:15px system-ui}button,input,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:12px 17px;background:var(--accent);color:white;font-weight:700}input,textarea{width:100%;background:#0d1119;color:white;border:1px solid var(--line);border-radius:9px;padding:12px;margin:6px 0 14px}textarea{min-height:190px;font-family:ui-monospace,monospace}.wrap{max-width:1100px;margin:36px auto;padding:0 18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin:16px 0}.muted{color:var(--muted)}.hidden{display:none}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.item{padding:13px;border:1px solid var(--line);border-radius:10px;margin:8px 0;overflow-wrap:anywhere}.danger{background:#5a1726}.small{font-size:13px}.status{margin:12px 0;color:#ffc5cf;white-space:pre-wrap}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0,#ff17441a,transparent 30%),var(--bg);color:var(--text);font:15px system-ui}button,input,textarea,select{font:inherit}select{width:100%;background:#0d1119;color:white;border:1px solid var(--line);border-radius:9px;padding:12px;margin:6px 0 14px}#postEditor:empty:before{content:attr(data-placeholder);color:#7b8491}#postEditor img{max-width:100%;height:auto;border-radius:10px}button{cursor:pointer;border:0;border-radius:10px;padding:12px 17px;background:var(--accent);color:white;font-weight:700}input,textarea{width:100%;background:#0d1119;color:white;border:1px solid var(--line);border-radius:9px;padding:12px;margin:6px 0 14px}textarea{min-height:190px;font-family:ui-monospace,monospace}.wrap{max-width:1100px;margin:36px auto;padding:0 18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin:16px 0}.muted{color:var(--muted)}.hidden{display:none}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.item{padding:13px;border:1px solid var(--line);border-radius:10px;margin:8px 0;overflow-wrap:anywhere}.danger{background:#5a1726}.small{font-size:13px}.status{margin:12px 0;color:#ffc5cf;white-space:pre-wrap}
 </style></head><body><main class="wrap">
 <div class="top"><div><h1>Techilmia Admin</h1><div class="muted">Secure website management</div></div><button id="logout" class="hidden">Sign out</button></div>
 <section id="login" class="panel" style="max-width:480px"><h2>Administrator login</h2>
@@ -10,6 +10,56 @@
 <label>Password</label><input id="password" type="password" autocomplete="current-password">
 <button id="loginBtn">Sign in</button><p><a href="#" id="reset">Forgot password?</a></p><div id="loginStatus" class="status"></div></section>
 <section id="app" class="hidden">
+
+<div class="panel" id="cmsPanel">
+<h2>Content Studio — Articles &amp; SEO</h2>
+<p class="muted small">Create professional website content, upload images into the article, customize typography and publish with SEO metadata.</p>
+<div class="grid">
+ <div><label>Article title</label><input id="postTitle" placeholder="Example: Best School Management Software in Pakistan"></div>
+ <div><label>URL slug</label><input id="postSlug" placeholder="best-school-management-software-pakistan"></div>
+ <div><label>Category</label><input id="postCategory" placeholder="School Management / Education"></div>
+ <div><label>Short excerpt</label><textarea id="postExcerpt" style="min-height:75px" placeholder="A clear summary for visitors and search results"></textarea></div>
+</div>
+<div class="grid">
+ <div><label>Font family</label><select id="editorFontFamily"><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Verdana">Verdana</option><option value="Tahoma">Tahoma</option><option value="Trebuchet MS">Trebuchet MS</option></select></div>
+ <div><label>Font size</label><select id="editorFontSize"><option value="3">Normal</option><option value="4">Large</option><option value="5">Extra large</option><option value="6">Heading size</option></select></div>
+ <div><label>Text colour</label><input id="editorColor" type="color" value="#222222"></div>
+ <div><label>Text alignment</label><select id="editorAlign"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option><option value="justify">Justify</option></select></div>
+ <div><label>Selected image width</label><select id="editorImageWidth"><option value="100%">Full width</option><option value="75%">75%</option><option value="50%">50%</option><option value="auto">Original size</option></select></div>
+ <div><label>Featured image (optional)</label><input id="featuredFile" type="file" accept="image/*"><button type="button" id="uploadFeatured">Upload featured image</button><input id="featuredUrl" placeholder="Featured image URL" readonly></div>
+</div>
+<div class="item">
+ <div class="top" style="justify-content:flex-start;gap:7px;flex-wrap:wrap">
+  <button type="button" class="ghost" data-cmd="formatBlock" data-value="H2">H2 Heading</button>
+  <button type="button" class="ghost" data-cmd="formatBlock" data-value="H3">H3 Heading</button>
+  <button type="button" class="ghost" data-cmd="bold">Bold</button>
+  <button type="button" class="ghost" data-cmd="italic">Italic</button>
+  <button type="button" class="ghost" data-cmd="insertUnorderedList">Bullet list</button>
+  <button type="button" class="ghost" data-cmd="insertOrderedList">Number list</button>
+  <button type="button" class="ghost" data-cmd="createLink">Add link</button>
+  <input id="inlineImageCaption" placeholder="Image caption (optional)" style="width:180px;margin:0"><button type="button" class="ghost" id="insertImage">Insert image in content</button>
+  <input type="file" id="inlineImageFile" accept="image/*" class="hidden">
+ </div>
+ <div id="postEditor" contenteditable="true" style="min-height:360px;background:#fff;color:#20242b;border-radius:10px;padding:22px;margin-top:12px;line-height:1.75;overflow:auto" data-placeholder="Write your article here. Use headings, paragraphs, lists and insert images where they belong."></div>
+ <p class="muted small">Tip: select text before changing font size or colour. Images inserted here are uploaded to your Cloudinary account.</p>
+</div>
+<h3>SEO settings for this article</h3>
+<div class="grid">
+ <div><label>SEO title (recommended: concise)</label><input id="postSeoTitle" maxlength="180" placeholder="Search result title"></div>
+ <div><label>Focus keywords (comma separated)</label><input id="postKeywords" placeholder="school ERP, school management software"></div>
+ <div><label>Meta description</label><textarea id="postSeoDescription" maxlength="320" style="min-height:85px" placeholder="Describe this article clearly for search users"></textarea></div>
+ <div><label>Featured image ALT text</label><input id="postImageAlt" placeholder="Describe what the image shows"></div>
+</div>
+<div class="top" style="justify-content:flex-start">
+ <button id="previewPost" type="button" class="ghost">Preview article</button>
+ <button id="saveDraft" type="button" class="ghost">Save draft</button>
+ <button id="publishPost" type="button">Publish article</button>
+ <button id="newPost" type="button" class="ghost">New article</button>
+ <span id="postStatus" class="status"></span>
+</div>
+<h3>Existing articles</h3><div id="postsList"></div>
+</div>
+
 <div class="grid">
 <div class="panel"><h3>Website content</h3><p class="muted small">Edit visible text by CSS selector. Keep selectors precise. Values are stored in Firestore and applied on the public site.</p>
 <label>CSS selector</label><input id="selector" placeholder="e.g. #home h1">
@@ -59,7 +109,7 @@ $('reset').onclick=async e=>{e.preventDefault();try{await sendPasswordResetEmail
 $('logout').onclick=()=>signOut(auth);
 onAuthStateChanged(auth, async user=>{
  currentUser=user; $('login').classList.toggle('hidden',!!user); $('app').classList.toggle('hidden',!user); $('logout').classList.toggle('hidden',!user);
- if(user){try{await api('/api/content',{method:'GET'}); await loadOverrides(); await loadSettings();}catch(e){status('contentStatus',e.message);}}
+ if(user){try{await api('/api/content',{method:'GET'}); await loadOverrides(); await loadSettings(); await loadPosts();}catch(e){status('contentStatus',e.message);}}
 });
 async function loadOverrides(){const d=await api('/api/content');const obj=d.text||{};$('overrides').innerHTML='';
  for(const [selector,value] of Object.entries(obj)){const el=document.createElement('div');el.className='item';const label=document.createElement('div');label.textContent=selector+' → '+value;const b=document.createElement('button');b.className='danger';b.textContent='Remove';b.onclick=async()=>{try{await api('/api/content',{method:'DELETE',body:JSON.stringify({selector})});await loadOverrides()}catch(e){status('contentStatus',e.message)}};el.append(label,b);$('overrides').append(el);}
@@ -72,5 +122,39 @@ $('saveSettings').onclick=async()=>{try{const settings={seoTitle:$('seoTitle').v
 $('loadAnalytics').onclick=async()=>{try{const d=await api('/api/analytics');$('analyticsReport').textContent=`Users: ${d.totalUsers??'—'} | New users: ${d.newUsers??'—'} | Sessions: ${d.sessions??'—'} | Page views: ${d.pageViews??'—'}`;}catch(e){status('analyticsStatus',e.message)}};
 async function refreshMedia(){try{const d=await api('/api/media');$('mediaList').innerHTML='';for(const item of d.resources||[]){const el=document.createElement('div');el.className='item';const a=document.createElement('a');a.href=item.secure_url;a.target='_blank';a.rel='noopener';a.textContent=item.public_id+' ('+item.format+')';const b=document.createElement('button');b.className='danger';b.textContent='Delete';b.onclick=async()=>{if(!confirm('Delete this image from Cloudinary?'))return;try{await api('/api/media',{method:'DELETE',body:JSON.stringify({public_id:item.public_id})});await refreshMedia()}catch(e){status('mediaStatus',e.message)}};el.append(a,document.createTextNode(' '),b);$('mediaList').append(el)}}catch(e){status('mediaStatus',e.message)}}
 $('refreshMedia').onclick=refreshMedia;
+
+// CMS editor and publishing workflow
+let editingSlug = '';
+const setPostStatus = m => status('postStatus',m);
+function slugFromTitle(v){return v.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,100)}
+$('postTitle').addEventListener('input',()=>{if(!$('postSlug').dataset.touched)$('postSlug').value=slugFromTitle($('postTitle').value);if(!$('postSeoTitle').value)$('postSeoTitle').value=$('postTitle').value;});
+$('postSlug').addEventListener('input',()=>{$('postSlug').dataset.touched='1';$('postSlug').value=slugFromTitle($('postSlug').value)});
+document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>{ $('postEditor').focus();const cmd=b.dataset.cmd;if(cmd==='createLink'){const url=prompt('Enter full link URL (https://...)');if(url&&/^https?:\/\//i.test(url))document.execCommand(cmd,false,url);}else document.execCommand(cmd,false,b.dataset.value||null);});
+$('editorFontFamily').onchange=()=>{ $('postEditor').focus();document.execCommand('fontName',false,$('editorFontFamily').value);};
+$('editorImageWidth').onchange=()=>{const img=window.cmsSelectedImage;if(img&&$('postEditor').contains(img)){img.style.width=$('editorImageWidth').value;img.style.maxWidth='100%';img.style.height='auto';}};
+$('postEditor').addEventListener('click',e=>{if(e.target&&e.target.tagName==='IMG')window.cmsSelectedImage=e.target;});
+$('editorFontSize').onchange=()=>{ $('postEditor').focus();document.execCommand('fontSize',false,$('editorFontSize').value);};
+$('editorColor').oninput=()=>{ $('postEditor').focus();document.execCommand('foreColor',false,$('editorColor').value);};
+$('editorAlign').onchange=()=>{ $('postEditor').focus();document.execCommand('justify'+$('editorAlign').value.charAt(0).toUpperCase()+$('editorAlign').value.slice(1),false,null);};
+async function uploadPostImage(file){
+ if(!file)throw new Error('Choose an image first.');
+ if(!file.type.startsWith('image/'))throw new Error('Only image files are allowed.');
+ if(file.size>10*1024*1024)throw new Error('Image must be 10 MB or smaller.');
+ const sign=await api('/api/media-sign',{method:'POST',body:JSON.stringify({folder:'techilmia-website'})});
+ const fd=new FormData();fd.append('file',file);fd.append('api_key',sign.apiKey);fd.append('timestamp',sign.timestamp);fd.append('signature',sign.signature);fd.append('folder',sign.folder);
+ const up=await fetch(`https://api.cloudinary.com/v1_1/${sign.cloudName}/image/upload`,{method:'POST',body:fd});
+ const result=await up.json();if(!up.ok)throw new Error(result.error?.message||'Cloudinary upload failed.');
+ return result.secure_url;
+}
+$('uploadFeatured').onclick=async()=>{try{const url=await uploadPostImage($('featuredFile').files[0]);$('featuredUrl').value=url;setPostStatus('Featured image uploaded.');}catch(e){setPostStatus(e.message)}};
+$('insertImage').onclick=()=>$('inlineImageFile').click();
+$('inlineImageFile').onchange=async()=>{try{const url=await uploadPostImage($('inlineImageFile').files[0]);$('postEditor').focus();const cap=$('inlineImageCaption').value.trim();const figure=`<figure style="margin:24px 0;text-align:center"><img src="${url}" alt="${cap.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" style="max-width:100%;height:auto">${cap?`<figcaption style="font-size:14px;color:#666;margin-top:8px">${cap.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</figcaption>`:''}</figure>`;document.execCommand('insertHTML',false,figure);$('inlineImageCaption').value='';setPostStatus('Image inserted into article.');}catch(e){setPostStatus(e.message)}finally{$('inlineImageFile').value='';}};
+function resetPostEditor(){editingSlug='';['postTitle','postSlug','postCategory','postExcerpt','featuredUrl','postSeoTitle','postKeywords','postSeoDescription','postImageAlt'].forEach(id=>$(id).value='');$('postEditor').innerHTML='';$('postSlug').dataset.touched='';setPostStatus('New article ready.');}
+$('newPost').onclick=resetPostEditor;
+$('previewPost').onclick=()=>{const w=window.open('','_blank');if(!w){setPostStatus('Allow pop-ups to preview this article.');return;}const title=$('postTitle').value||'Article preview';const body=$('postEditor').innerHTML;w.document.open();w.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title.replace(/</g,'&lt;')}</title><style>body{max-width:850px;margin:40px auto;padding:20px;background:#08090c;color:#f5f6f8;font:17px/1.8 system-ui}img{max-width:100%;height:auto;border-radius:14px}h1,h2,h3{line-height:1.2}p{color:#d1d5dd}</style></head><body><h1>${title.replace(/</g,'&lt;')}</h1>${body}</body></html>`);w.document.close();};
+function postPayload(state){return {originalSlug:editingSlug,title:$('postTitle').value,slug:$('postSlug').value,category:$('postCategory').value,excerpt:$('postExcerpt').value,html:$('postEditor').innerHTML,featuredImage:$('featuredUrl').value,seoTitle:$('postSeoTitle').value,keywords:$('postKeywords').value,seoDescription:$('postSeoDescription').value,imageAlt:$('postImageAlt').value,status:state};}
+async function savePost(state){try{const d=postPayload(state);if(!d.title.trim())throw new Error('Enter an article title.');const result=await api('/api/posts',{method:editingSlug?'PUT':'POST',body:JSON.stringify(d)});editingSlug=result.post.slug;$('postSlug').value=editingSlug;$('postSlug').dataset.touched='1';setPostStatus(state==='published'?'Published successfully: '+result.url:'Draft saved successfully.');await loadPosts();}catch(e){setPostStatus(e.message)}}
+$('saveDraft').onclick=()=>savePost('draft');$('publishPost').onclick=()=>savePost('published');
+async function loadPosts(){try{const d=await api('/api/posts?admin=1');$('postsList').innerHTML='';for(const p of d.posts||[]){const row=document.createElement('div');row.className='item';const info=document.createElement('div');info.textContent=`${p.title} · ${p.status} · /blog/${p.slug}`;const edit=document.createElement('button');edit.className='ghost';edit.textContent='Edit';edit.onclick=()=>{editingSlug=p.slug;$('postTitle').value=p.title||'';$('postSlug').value=p.slug||'';$('postSlug').dataset.touched='1';$('postCategory').value=p.category||'';$('postExcerpt').value=p.excerpt||'';$('postEditor').innerHTML=p.html||'';$('featuredUrl').value=p.featuredImage||'';$('postSeoTitle').value=p.seoTitle||'';$('postKeywords').value=p.keywords||'';$('postSeoDescription').value=p.seoDescription||'';$('postImageAlt').value=p.imageAlt||'';setPostStatus('Editing: '+p.slug);window.scrollTo({top:$('cmsPanel').offsetTop,behavior:'smooth'});};const del=document.createElement('button');del.className='danger';del.textContent='Delete';del.onclick=async()=>{if(!confirm('Permanently delete this article?'))return;try{await api('/api/posts',{method:'DELETE',body:JSON.stringify({slug:p.slug})});if(editingSlug===p.slug)resetPostEditor();await loadPosts();}catch(e){setPostStatus(e.message)}};row.append(info,edit,document.createTextNode(' '),del);$('postsList').append(row);}}catch(e){$('postsList').textContent=e.message}}
 
 </script></body></html>
