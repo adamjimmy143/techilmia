@@ -641,7 +641,7 @@ window.addEventListener('load',()=>{
   const r=await fetch('/api/posts');if(!r.ok)return;
   const d=await r.json(),root=document.getElementById('cmsPublishedPosts');
   for(const p of (d.posts||[])){
-   const card=document.createElement('article');card.className='blogCard reveal';
+   const card=document.createElement('article');card.className='blogCard reveal show';
    const imageWrap=document.createElement('div');imageWrap.className='blogImage';
    if(p.featuredImage){const im=document.createElement('img');im.src=p.featuredImage;im.alt=p.title||'Techilmia article';im.loading='lazy';imageWrap.append(im);}
    const tag=document.createElement('span');tag.className='blogTag';tag.textContent=p.category||'INSIGHTS';imageWrap.append(tag);
