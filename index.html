@@ -870,5 +870,22 @@ window.addEventListener('load',()=>{
 })();
 </script>
 
+
+<script>
+/* Home navigation must always return visitors to the actual beginning of the page. */
+document.addEventListener('click', function(event) {
+  const homeLink = event.target.closest && event.target.closest('#homeNavLink');
+  if (!homeLink) return;
+  event.preventDefault();
+  if (window.location.hash !== '#top') {
+    history.replaceState(null, '', window.location.pathname + window.location.search + '#top');
+  }
+  window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+  const menu = document.getElementById('menu');
+  const nav = document.querySelector('nav.links');
+  if (menu && nav) nav.classList.remove('open');
+}, true);
+</script>
+
 </body>
 </html>
